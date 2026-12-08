@@ -44,6 +44,12 @@ static int ask_number(const char *prompt, int *value)
     return 1;
 }
 
+/* 清屏：ANSI 转义，比 system("clear") 轻，也不依赖 shell */
+static void clear_screen(void)
+{
+    printf("\033[2J\033[H");
+}
+
 int startmanu(void){
     int playercountry=0;
 
@@ -117,7 +123,8 @@ switch(playercountry){
 }
 }
 int crsmenu(Country country, int year)
-{   
+{
+    clear_screen();
     int playerbehavior=0;
     printf(
         "+================================================================+\n"
@@ -157,9 +164,6 @@ int crsmenu(Country country, int year)
         "|   [5] NEXT TURN                                                |\n"
         "|       End the current turn and advance the campaign            |\n"
         "|                                                                |\n"
-        "|   [6] ATTACK                                                   |\n"
-        "|       March your army to the next enemy city                   |\n"
-        "|                                                                |\n"
         "|   [0] EXIT GAME                                                |\n"
         "|                                                                |\n"
         "+================================================================+\n"
@@ -180,15 +184,15 @@ int crsmenu(Country country, int year)
     case 3:
     case 4:
     case 5:
-    case 6:
     return playerbehavior;
     case 0: return 0;
-    default: printf("you can just type here from 0 to 6.\n");return -1;
+    default: printf("you can just type here from 0 to 5.\n");return -1;
 }
 }
 
 int muhmenu(Country country, int year)
 {
+    clear_screen();
     int playerbehavior=0;
     printf(
         "+================================================================+\n"
@@ -229,9 +233,6 @@ int muhmenu(Country country, int year)
         "|   [5] NEXT TURN                                                |\n"
         "|       End the current turn and advance the campaign            |\n"
         "|                                                                |\n"
-        "|   [6] ATTACK                                                   |\n"
-        "|       March your army to the next enemy city                   |\n"
-        "|                                                                |\n"
         "|   [0] EXIT GAME                                                |\n"
         "|                                                                |\n"
         "+================================================================+\n"
@@ -252,15 +253,15 @@ int muhmenu(Country country, int year)
     case 3:
     case 4:
     case 5:
-    case 6:
     return playerbehavior;
     case 0: return 0;
-    default: printf("you can just type here from 0 to 6.\n");return -1;
+    default: printf("you can just type here from 0 to 5.\n");return -1;
 }
 }
 
 
 int armystate(void){
+    clear_screen();
     print_barracks();
      printf("press 0 to last page");
      int playerbehavior=0;
@@ -275,6 +276,7 @@ int armystate(void){
 }
 
 int recrument(CountryData *player){
+    clear_screen();
     int army=0;
     start_recruiting(player);
     printf("press[0] to close this page");
@@ -289,6 +291,8 @@ int recrument(CountryData *player){
 
 int territory(Country player, const CountryData *country_list)
 {
+    clear_screen();
+
     // Check country ID
     if (player < CAS || player > MAR)
     {
@@ -390,6 +394,7 @@ int calculate_income(const CountryData *country){
 }
 
 void check_income(Country player, const CountryData *country_list){
+    clear_screen();
     CountryData my = country_list[player]; 
     int income = calculate_income(&my);
     printf(

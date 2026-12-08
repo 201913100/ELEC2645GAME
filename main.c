@@ -56,6 +56,28 @@ int main(void)
             territory(player, CountryList);
             break;
         case 5:
+        {
+            Country enemy = battle_enemy();
+
+            /* 一回合 = 打一仗 -> 判胜负 -> 金币结算 -> 推进年份 */
+            do_battle(player);
+
+            if (CountryList[enemy].citynum <= 0)
+            {
+                printf("\n*** VICTORY - %s has lost every city ***\n",
+                       get_country_name(enemy));
+                running = 0;
+                break;
+            }
+
+            if (me->citynum <= 0)
+            {
+                printf("\n*** DEFEAT - you have lost every city ***\n");
+                running = 0;
+                break;
+            }
+
+            me->gold += calculate_income(me);
             turn++;
             year += YEARS_PER_TURN;
 
@@ -67,27 +89,8 @@ int main(void)
                 break;
             }
 
-            me->gold += calculate_income(me);
             printf("\nTurn %d/%d - year %d AD. Treasury: %d gold.\n",
                    turn, TURN_MAX, year, me->gold);
-            break;
-        case 6:
-        {
-            Country enemy = battle_enemy();
-
-            do_battle(player);
-
-            if (CountryList[enemy].citynum <= 0)
-            {
-                printf("\n*** VICTORY - %s has lost every city ***\n",
-                       get_country_name(enemy));
-                running = 0;
-            }
-            else if (me->citynum <= 0)
-            {
-                printf("\n*** DEFEAT - you have lost every city ***\n");
-                running = 0;
-            }
             break;
         }
         case 0:

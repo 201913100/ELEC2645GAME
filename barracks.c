@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "barracks.h"
 #include "soldiers.h"
+#include "recruit.h"
 int inventory[UNIT_TYPE_COUNT] = {0};
 //init barracks to store all soldier kind
 void init_barracks(void) {
@@ -37,10 +38,9 @@ void print_barracks(void) {
     int count=0;
     for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
         if (inventory[i] > 0) {
-            printf("unit: ID [%d]: %d \n", i, inventory[i]);
+            printf("  %-12s x%d\n", get_unit_name_switch((unittype)i), inventory[i]);
             count++;
         }
-       
     }
     if(count==0) {printf("Your army has been wiped out! Please recruit new units, my lord\n");}
     printf("====================\n");
