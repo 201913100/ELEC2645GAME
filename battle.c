@@ -24,7 +24,9 @@ void army_to_barracks(const Army *a) {
     }
 }
 
-/* 电脑组军：在预算内随机挑它能招的兵种，直到钱花完 */
+/* 电脑组军：在预算内随机挑它能招的兵种，直到钱花完。
+ * 注意：这里不设人数上限 —— 电脑的兵种最高只有 100 金，
+ * 若同时卡在 30 人，它最多只能凑出 3000 金，反而比玩家弱得多。 */
 void army_random(Army *a, Country country, int budget_gold) {
     memset(a, 0, sizeof(*a));
 

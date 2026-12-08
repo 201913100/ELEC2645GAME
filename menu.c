@@ -414,6 +414,17 @@ void check_income(Country player, const CountryData *country_list){
     "+======================================+\n",
     my.gold, income
 );
+
+    /* 和其他页面一样停一下，否则返回菜单时清屏会把它直接抹掉 */
+    int wait = -1;
+
+    while (wait != 0)
+    {
+        if (!ask_number("Press [0] to continue: ", &wait))
+        {
+            return;
+        }
+    }
 }
 
 /* 按阵营选择菜单：基督教国家走十字架版面，伊斯兰国家走清真寺版面 */

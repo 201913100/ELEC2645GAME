@@ -41,7 +41,7 @@ SoldierData SoldierList[SOLDIER_NUM] =
 
     {Berber,        85,    65,     35,     110},
     {Moorish,       80,    60,     35,     100},
-    {Knight,       120,    90,     75,     150},
+    {Knight,       120,    90,     75,     165},
     {Crossbowmen,   85,    70,     40,      90},
     {Handgunner,   100,    85,     30,      90}
 };
