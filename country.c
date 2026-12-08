@@ -37,7 +37,6 @@ CountryData CountryList[COUNTRY_ENUM] = {
     {
         .country = CAS,
         .gold = 3000,
-        .manpower = 1000,
         .city = {Toledo, Burgos, Sevilla, Corduba, Valladolid},
         .citynum = 5,
         .armySize = 0 
@@ -47,7 +46,6 @@ CountryData CountryList[COUNTRY_ENUM] = {
     {
         .country = ARG,
         .gold = 3000,
-        .manpower = 1000,
         .city = {Zaragoza, Barcelona, Valencia, Huesca, Tarragona},
         .citynum = 5,
         .armySize = 0 
@@ -57,7 +55,6 @@ CountryData CountryList[COUNTRY_ENUM] = {
     {
         .country = POG,
         .gold = 3000,
-        .manpower = 1000,
         .city = {Lisboa, Coimbra, Porto, Evora, Santarem},
         .citynum = 5,
         .armySize = 0 
@@ -67,7 +64,6 @@ CountryData CountryList[COUNTRY_ENUM] = {
     {
         .country = GRA,
         .gold = 3000,
-        .manpower = 1000,
         .city = {Granada, Malaga, Almeria, Guadix, Ronda},
         .citynum = 5,
         .armySize = 0 
@@ -77,7 +73,6 @@ CountryData CountryList[COUNTRY_ENUM] = {
     {
         .country = MAR,
         .gold = 3000,
-        .manpower = 1000,
         .city = {Fez, Marrakech, Meknes, Taza, Sala},
         .citynum = 5,
         .armySize = 0 

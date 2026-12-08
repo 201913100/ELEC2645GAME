@@ -7,10 +7,15 @@
 #include "country.h"
 #include "menu.h"
 
+/* 一局最多 30 回合，每回合推进 5 年；到 30 回合仍未分胜负即为 DRAW */
+#define TURN_MAX        30
+#define YEARS_PER_TURN  5
+
 int main(void)
 {
     int choice;
     int year = 1085;
+    int turn = 1;
     int running = 1;
 
     srand((unsigned)time(NULL));
@@ -51,9 +56,20 @@ int main(void)
             territory(player, CountryList);
             break;
         case 5:
-            year++;
+            turn++;
+            year += YEARS_PER_TURN;
+
+            if (turn > TURN_MAX)
+            {
+                printf("\n*** DRAW - the %d-turn limit has been reached ***\n",
+                       TURN_MAX);
+                running = 0;
+                break;
+            }
+
             me->gold += calculate_income(me);
-            printf("A new year begins: %d AD. Treasury: %d gold.\n", year, me->gold);
+            printf("\nTurn %d/%d - year %d AD. Treasury: %d gold.\n",
+                   turn, TURN_MAX, year, me->gold);
             break;
         case 6:
         {

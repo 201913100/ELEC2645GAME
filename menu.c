@@ -29,6 +29,21 @@ static const char *upper_name(const char *name)
     return buffer;
 }
 
+/* 读一个整数：输入非法就重问，stdin 关闭时返回 0 让调用方退出 */
+static int ask_number(const char *prompt, int *value)
+{
+    while (!read_integer(prompt, value))
+    {
+        if (feof(stdin))
+        {
+            return 0;
+        }
+        printf("Invalid input - please enter a number.\n");
+    }
+
+    return 1;
+}
+
 int startmanu(void){
     int playercountry=0;
 
@@ -86,8 +101,10 @@ int startmanu(void){
 
 
 
-    printf("Enter your choice: ");
-    scanf("%d", &playercountry);
+    if (!ask_number("Enter your choice: ", &playercountry))
+    {
+        return 0;
+    }
 switch(playercountry){
     case 1:
     case 2:
@@ -153,7 +170,10 @@ int crsmenu(Country country, int year)
         "+================================================================+\n"
     , year, get_country_name(country), CountryRuler[country],
       upper_name(CityName[CountryList[country].city[0]]));
-    scanf("%d",&playerbehavior);
+    if (!ask_number("Enter your choice: ", &playerbehavior))
+    {
+        return 0;
+    }
     switch(playerbehavior){
     case 1:
     case 2:
@@ -222,7 +242,10 @@ int muhmenu(Country country, int year)
         "+================================================================+\n"
     , year, get_country_name(country), CountryRuler[country],
       upper_name(CityName[CountryList[country].city[0]]));
-    scanf("%d",&playerbehavior);
+    if (!ask_number("Enter your choice: ", &playerbehavior))
+    {
+        return 0;
+    }
     switch(playerbehavior){
     case 1:
     case 2:
@@ -343,9 +366,7 @@ int territory(Country player, const CountryData *country_list)
     // Wait for player input
     int state;
 
-    printf("Enter your choice: ");
-
-    if (scanf("%d", &state) != 1)
+    if (!ask_number("Enter your choice: ", &state))
     {
         return -1;
     }

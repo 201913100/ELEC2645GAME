@@ -54,7 +54,6 @@ typedef struct
 {
     Country country;
     int gold;        
-    int manpower;     
     City city[10];//max vlaue of city should be 10
     int citynum;    
     int armySize;     

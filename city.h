@@ -6,7 +6,6 @@ typedef struct
     City city;
     Country country;
     int gold;        
-    int manpower;          
 } CityData;
 // prepare for CityData CityList
 #define CITY_NUM 25
