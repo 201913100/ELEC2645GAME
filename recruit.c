@@ -40,8 +40,9 @@ void start_recruiting(CountryData *player) {
         printf("RECRUIT YOUR SOLDIERS\n:\n");
         for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
             if (is_soldier_allowed(player->country, (unittype)i)) {
-                printf("[%d] ID:%s - cost: %d golds\n",
-                       i, get_unit_name_switch((unittype)i), SoldierList[i].cost);
+                printf("[%d]  %-12s cost %3d   you have %d\n",
+                       i, get_unit_name_switch((unittype)i),
+                       SoldierList[i].cost, check_barracks((unittype)i));
             }
         }
 

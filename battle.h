@@ -18,6 +18,8 @@ typedef struct {
     int enemy_loss_gold;  /* 敌方损失的造价 */
     int your_units_left;  /* 你剩下的单位数 */
     int enemy_units_left; /* 敌方剩下的单位数 */
+    int your_loss_by_type[UNIT_TYPE_COUNT];  /* 按兵种细分的损失 */
+    int enemy_loss_by_type[UNIT_TYPE_COUNT];
 } BattleReport;
 
 /* 兵营库存 <-> 军队 */

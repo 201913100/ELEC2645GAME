@@ -162,6 +162,13 @@ int fight(Army *mine, Army *theirs, BattleReport *report) {
         int en_units_before = army_units(theirs);
         int my_gold_before  = army_value(mine);
         int en_gold_before  = army_value(theirs);
+        int my_count_before[UNIT_TYPE_COUNT];
+        int en_count_before[UNIT_TYPE_COUNT];
+
+        for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
+            my_count_before[i] = mine->count[i];
+            en_count_before[i] = theirs->count[i];
+        }
 
         apply_damage(theirs, dmg_to_enemy);
         apply_damage(mine, dmg_to_me);
@@ -170,6 +177,13 @@ int fight(Army *mine, Army *theirs, BattleReport *report) {
         report->enemy_loss_units += en_units_before - army_units(theirs);
         report->your_loss_gold   += my_gold_before - army_value(mine);
         report->enemy_loss_gold  += en_gold_before - army_value(theirs);
+
+        /* 记录每一种兵死了多少 */
+        for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
+            report->your_loss_by_type[i]  += my_count_before[i] - mine->count[i];
+            report->enemy_loss_by_type[i] += en_count_before[i] - theirs->count[i];
+        }
+
         report->rounds++;
     }
 
@@ -249,6 +263,26 @@ static void print_army(const char *label, const Army *a) {
     }
 }
 
+/* 打印一方的战损：先给总数，再按兵种细分 */
+static void print_losses(const char *label, const int *by_type,
+                         int units, int gold) {
+    int any = 0;
+
+    printf("%s: %d units (%d gold)\n", label, units, gold);
+
+    for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
+        if (by_type[i] > 0) {
+            printf("    %-12s x%d\n",
+                   get_unit_name_switch((unittype)i), by_type[i]);
+            any++;
+        }
+    }
+
+    if (!any) {
+        printf("    (none)\n");
+    }
+}
+
 int do_battle(Country player) {
     Country enemy_country = battle_enemy();
 
@@ -285,10 +319,10 @@ int do_battle(Country player) {
     int result = fight(&mine, &theirs, &report);
 
     printf("\n--- %d round(s) ---\n", report.rounds);
-    printf("Your losses : %d units (%d gold)\n",
-           report.your_loss_units, report.your_loss_gold);
-    printf("Enemy losses: %d units (%d gold)\n",
-           report.enemy_loss_units, report.enemy_loss_gold);
+    print_losses("Your losses ", report.your_loss_by_type,
+                 report.your_loss_units, report.your_loss_gold);
+    print_losses("Enemy losses", report.enemy_loss_by_type,
+                 report.enemy_loss_units, report.enemy_loss_gold);
     printf("Your survivors: %d units\n", report.your_units_left);
 
     /* 活下来的兵写回兵营，战死的就没了 */
