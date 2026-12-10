@@ -16,10 +16,10 @@ APP_HEADERS := city.h country.h soldiers.h barracks.h recruit.h battle.h menu.h 
 
 # Source and header files used to build the separate unit-test program.
 #
-# The test program uses funcs.c directly, without compiling main.c
-# or running the interactive command-line interface.
-TEST_SOURCES := main.c city.c input.c country.c soldiers.c barracks.c recruit.c battle.c menu.c
-TEST_HEADERS := city.h country.h input.h soldiers.h barracks.h recruit.h battle.h menu.h
+# The test program links the non-interactive modules only. It must not
+# compile main.c or menu.c, so nothing in it can read from the keyboard.
+TEST_SOURCES := test_funcs.c battle.c barracks.c recruit.c soldiers.c country.c city.c input.c
+TEST_HEADERS := battle.h barracks.h recruit.h soldiers.h country.h city.h input.h
 
 # These are command names rather than files that Make should create.
 .PHONY: all test clean
