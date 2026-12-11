@@ -7,10 +7,10 @@
 #include "city.h"
 #include "input.h"
 
-/* 一场会战最多打多少轮，防止双方都打不动时死循环 */
+/* Hard limit on rounds, so a stalemate cannot loop forever. */
 #define MAX_ROUNDS 12
 
-/* ==================== 军队 ==================== */
+/* ==================== Armies ==================== */
 
 void army_from_barracks(Army *a) {
     for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
@@ -24,9 +24,12 @@ void army_to_barracks(const Army *a) {
     }
 }
 
-/* 电脑组军：在预算内随机挑它能招的兵种，直到钱花完。
- * 注意：这里不设人数上限 —— 电脑的兵种最高只有 100 金，
- * 若同时卡在 30 人，它最多只能凑出 3000 金，反而比玩家弱得多。 */
+/* Build an AI army: pick randomly among the units the country can
+ * recruit, until the budget runs out.
+ *
+ * Note: there is deliberately no unit cap here. The AI's most
+ * expensive unit costs 100 gold, so capping it at 30 units would
+ * limit it to about 3000 gold and make it far weaker than the player. */
 void army_random(Army *a, Country country, int budget_gold) {
     memset(a, 0, sizeof(*a));
 
@@ -42,7 +45,7 @@ void army_random(Army *a, Country country, int budget_gold) {
         }
 
         if (n == 0) {
-            break;   /* 剩下的钱连最便宜的兵都买不起 */
+            break;   /* nothing left that the remaining gold can buy */
         }
 
         int pick = options[rand() % n];
@@ -101,10 +104,11 @@ void army_defence(const Army *a, int *out) {
     *out = total;
 }
 
-/* ==================== 结算 ==================== */
+/* ==================== Resolution ==================== */
 
-/* 一轮的交锋：按攻防比例分配伤害，再随机浮动 ±10%。
- * 不用"攻击减防御"，否则堆防御的一方几乎不掉血。 */
+/* One round of combat: damage is allocated by the ratio of attack to
+ * defence, with a random +/-10% factor. A plain attack-minus-defence
+ * formula would let a defensive stack shrug off almost everything. */
 static int roll_damage(int attack, int defence) {
     int roll  = 90 + rand() % 21;      /* 0.90 ~ 1.10 */
     int power = attack * roll / 100;
@@ -117,13 +121,13 @@ static int roll_damage(int attack, int defence) {
     dmg = power * 300 / (power + defence);
 
     if (dmg < 10) {
-        dmg = 10;                      /* 至少 10 点，保证战斗会推进 */
+        dmg = 10;                      /* at least 10, so a battle always progresses */
     }
 
     return dmg;
 }
 
-/* 按造价从便宜到贵扣兵：贵的兵活得更久，这就是"price-weighted losses" */
+/* Remove cheap units first, so expensive ones survive longer: price-weighted losses. */
 static void apply_damage(Army *a, int damage) {
     while (damage > 0 && army_units(a) > 0) {
         int pick = -1;
@@ -178,7 +182,7 @@ int fight(Army *mine, Army *theirs, BattleReport *report) {
         report->your_loss_gold   += my_gold_before - army_value(mine);
         report->enemy_loss_gold  += en_gold_before - army_value(theirs);
 
-        /* 记录每一种兵死了多少 */
+        /* Record how many of each type died. */
         for (int i = 0; i < UNIT_TYPE_COUNT; i++) {
             report->your_loss_by_type[i]  += my_count_before[i] - mine->count[i];
             report->enemy_loss_by_type[i] += en_count_before[i] - theirs->count[i];
@@ -193,16 +197,16 @@ int fight(Army *mine, Army *theirs, BattleReport *report) {
     if (report->enemy_units_left == 0) return 1;
     if (report->your_units_left == 0)  return -1;
 
-    /* 打满轮数还没分出胜负：比双方剩余军队的造价 */
+    /* Round limit reached with both sides alive: compare remaining gold value. */
     if (army_value(mine) > army_value(theirs)) return 1;
     if (army_value(mine) < army_value(theirs)) return -1;
 
     return 0;
 }
 
-/* ==================== 对外流程 ==================== */
+/* ==================== Public flow ==================== */
 
-/* 本局的对手：开局随机挑一个敌对阵营的国家 */
+/* This game's opponent, chosen at random from the opposing faction. */
 static Country EnemyCountry = GRA;
 
 void battle_init(Country player) {
@@ -223,12 +227,12 @@ Country battle_enemy(void) {
     return EnemyCountry;
 }
 
-/* 基督徒只能打穆斯林，反之亦然 */
+/* Christians can only fight Muslims, and vice versa. */
 int can_attack(Country a, Country b) {
     return get_faction(a) != get_faction(b);
 }
 
-/* 把败方最后一座城划给胜方（首都留在最后） */
+/* Transfer the loser's outermost city to the winner; the capital falls last. */
 static void transfer_city(Country winner, Country loser) {
     CountryData *w = &CountryList[winner];
     CountryData *l = &CountryList[loser];
@@ -263,7 +267,7 @@ static void print_army(const char *label, const Army *a) {
     }
 }
 
-/* 打印一方的战损：先给总数，再按兵种细分 */
+/* Print one side's losses: the total first, then a per-type breakdown. */
 static void print_losses(const char *label, const int *by_type,
                          int units, int gold) {
     int any = 0;
@@ -303,8 +307,8 @@ int do_battle(Country player) {
         return 0;
     }
 
-    /* 电脑的预算跟着你的军队价值浮动，0.7 ~ 1.0 倍。
-     * 你的兵要花金币，电脑是凭空刷的，所以给它一个折扣才公平。 */
+    /* The AI budget tracks your army value at 0.7-1.0x. Your troops cost
+     * gold while the AI's are free, so a discount keeps it fair. */
     int budget = army_value(&mine) * (70 + rand() % 31) / 100;
     if (budget < 150) {
         budget = 150;
@@ -325,10 +329,10 @@ int do_battle(Country player) {
                  report.enemy_loss_units, report.enemy_loss_gold);
     printf("Your survivors: %d units\n", report.your_units_left);
 
-    /* 活下来的兵写回兵营，战死的就没了 */
+    /* Survivors go back to the barracks; the dead are gone. */
     army_to_barracks(&mine);
 
-    /* 军队规模跟着幸存者走，否则打光之后永远卡在 30/30 招不了兵 */
+    /* Army size follows the survivors, or a wiped army stays stuck at 30/30. */
     CountryList[player].armySize = army_units(&mine);
 
     if (result > 0) {
@@ -358,7 +362,7 @@ int do_battle(Country player) {
            get_country_name(player), CountryList[player].citynum,
            get_country_name(enemy_country), CountryList[enemy_country].citynum);
 
-    /* 不要立刻弹回主菜单：让玩家看完战报再继续 */
+    /* Do not jump straight back to the menu: let the player read the report. */
     int wait = -1;
 
     while (wait != 0) {

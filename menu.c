@@ -13,7 +13,7 @@ static const char *const CountryRuler[COUNTRY_ENUM] = {
     "ALFONSO VI", "ALFONSO II", "AFONSO I", "MUHAMMAD I", "ABU YUSUF YA'QUB"
 };
 
-/* CityName 里是首字母大写，菜单里统一转成大写显示 */
+/* CityName is mixed case; the menu shows it in capitals. */
 static const char *upper_name(const char *name)
 {
     static char buffer[64];
@@ -29,7 +29,7 @@ static const char *upper_name(const char *name)
     return buffer;
 }
 
-/* 读一个整数：输入非法就重问，stdin 关闭时返回 0 让调用方退出 */
+/* Read an integer, re-prompting on invalid input; 0 if stdin closes. */
 static int ask_number(const char *prompt, int *value)
 {
     while (!read_integer(prompt, value))
@@ -44,7 +44,7 @@ static int ask_number(const char *prompt, int *value)
     return 1;
 }
 
-/* 清屏：ANSI 转义，比 system("clear") 轻，也不依赖 shell */
+/* Clear the screen with ANSI escapes: lighter than system("clear"), and shell-free. */
 static void clear_screen(void)
 {
     printf("\033[2J\033[H");
@@ -385,7 +385,7 @@ int territory(Country player, const CountryData *country_list)
     return -1;
 }
  
-/* 每回合的税收，按城市数算 */
+/* Tax income per turn, based on the number of cities held. */
 int calculate_income(const CountryData *country){
     if (country->citynum == 1) return 1000;
     if (country->citynum == 2) return 1800;
@@ -415,7 +415,7 @@ void check_income(Country player, const CountryData *country_list){
     my.gold, income
 );
 
-    /* 和其他页面一样停一下，否则返回菜单时清屏会把它直接抹掉 */
+    /* Pause like the other screens, or the menu's clear-screen wipes it instantly. */
     int wait = -1;
 
     while (wait != 0)
@@ -427,7 +427,7 @@ void check_income(Country player, const CountryData *country_list){
     }
 }
 
-/* 按阵营选择菜单：基督教国家走十字架版面，伊斯兰国家走清真寺版面 */
+/* Pick the menu variant by faction: cross for Christian, mosque for Muslim. */
 int command_menu(Country country, int year)
 {
     if (get_faction(country) == CHRISTIAN)
